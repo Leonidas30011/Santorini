@@ -2,6 +2,7 @@
 
 import pygame
 
+from Building import Building
 import Button
 from InputBox import InputBox
 from Spieler import Spieler
@@ -13,15 +14,41 @@ def position( x, y ): #übersetzt feld in pixel
 	if type(x ) == "str":
 		x = 150 + ((ord( x)) - 65) * 120
 	elif type(x) == int:
-		x = 150 + x * 120
+		x = 30 + x * 120
 	return x, y
 
-def schachnotation_to_xy(text): # übersetzt notation in feld
+def reverse_position( x,y ):#übersetzt pixel in feld
+
+	y = 750/120 - y/120
+
+	x =  x/120 - 30/120
+	return int(x), int(y)
+
+def schachnotation_to_xy(text):# übersetzt notation in feld
+	print(f"text ankommend in schachnotation {text}")
 	buchstabe = text[0].lower()           # macht a,b,c,d,e robust
-	x = ord(buchstabe) - ord('a') + 1     # 'a' → 1, 'b' → 2 ...
+	x = ord(buchstabe) - ord('a')  +1  # 'a' → 1, 'b' → 2 ...
 	y = int(text[1])     # Zahl direkt übernehmen
 	print(text,x,y)
-	return x, y
+	return x , y
+
+def move_decode(move):
+	print( f"Eingabe in move_decode: {move}" )  # Debug-Ausgabe
+
+	if len( move ) == 2:  # Für Eingaben wie "c1"
+		return move  # Gibt den kompletten String zurück
+
+	elif len( move ) == 5:  # Für Eingaben wie "c1-d3"
+		start = move[ 0:2 ]  # Nimmt die ersten zwei Zeichen (z.B. "c1")
+		ziel = move[ 3:5 ]  # Nimmt die letzten zwei Zeichen (z.B. "d3")
+		return start, ziel
+
+	elif len( move ) == 8:  # Für Eingaben wie "c1-d3-e4"
+		start = move[ 0:2 ]
+		ziel = move[ 3:5 ]
+		build = move[ 6:8 ]
+		return start, ziel, build
+	return None
 
 
 def menu( width, height ):
@@ -82,30 +109,30 @@ def zwei_spieler( screen, exit_button ):
 	farben = ["red", "blue", "green"]
 	namen = ["A", "B", "C"]
 
-	for i in range(anzahl_spieler):
-		spieler = Spieler( farben[ i ], namen[ i ], position( 1-1, i + 1 ) )
-		print(spieler.name,spieler.x,spieler.y)
-		Spielers.append( spieler )
-
-
-	is_turn = Spielers[0]
 
 	spielfeld.print_feld()
 
 	user_eingabe = pygame.USEREVENT + 1
 
-
+	Gebaeude1 =  (Building(position(2,3)))
+	Gebaeude1.set_height(1)
+	Gebaeude2 =  (Building(position(2,4)))
+	Gebaeude2.set_height(2)
+	Gebaeude3 =  (Building(position(2,5)))
+	Gebaeude3.set_height(3)
+	Gebaeude4 =  (Building(position(3,5)))
+	Gebaeude4.set_height(4)
+	all_buildings = [Gebaeude1, Gebaeude2, Gebaeude3, Gebaeude4]
 
 	run = True
 	while run:
 		pygame.time.delay( 60 )
 		screen.fill( (0, 0, 0) )
-
-
-
 		exit_button.draw( screen )
 		spielfeld.draw_field( screen )
 
+		for building in all_buildings:
+			building.draw(screen)
 		for spieler in Spielers:
 			spieler.draw( screen )
 		for box in input_boxes:
@@ -116,26 +143,43 @@ def zwei_spieler( screen, exit_button ):
 		for event in pygame.event.get():
 
 			if event.type == user_eingabe:
-				if runde_count % anzahl_spieler == 0:
-					is_turn = Spielers[ runde_count % anzahl_spieler ]
 
-				if runde_count != 0 and ((anzahl_spieler / runde_count) >= (1 / 2)):  # midgame
-					print(f"runde:{ runde_count}")
-					tupel = schachnotation_to_xy( input_box1.get_move( runde_count ) )
-					is_turn.set_pos( position( tupel[ 0 ], tupel[ 1 ] ) )
-					runde_count += 1
+				move = move_decode( input_box1.get_move( runde_count ) )
+				print (f"move und runde nr:{move, runde_count}")
+				try:
+					start = move[0]
 
-				else:
-					try:
-						if  anzahl_spieler / runde_count <= 1 / 2:  # erstes setzten der figuren
-							tupel = schachnotation_to_xy( input_box1.get_move( runde_count ) )
-							is_turn.set_pos( position( tupel[ 0 ], tupel[ 1 ] ) )
-							runde_count += 1
-					except:
-						if runde_count == 0:
-							tupel = schachnotation_to_xy( input_box1.get_move( runde_count ) )
-							is_turn.set_pos( position( tupel[0], tupel[1]) )
-							runde_count += 1
+				except: pass
+				try:
+					ziel = move[1]
+				except: pass
+				try:
+					build = move[2]
+				except: pass
+
+				if  len(input_box1.get_move( runde_count )) == 2:
+					start = move
+					print(f"start: {start}")
+					start_position = schachnotation_to_xy( start )
+					spieler = Spieler( farben[ runde_count ], namen[ runde_count ],
+					                   position( start_position[ 0 ], start_position[ 1 ] ) )
+					Spielers.append( spieler )
+
+				for figur in Spielers:
+
+
+					if len(input_box1.get_move( runde_count )) == 5:
+						print(f"start-ziel: {start, ziel}")
+
+						if reverse_position(figur.pos[0],figur.pos[1]) == schachnotation_to_xy(start):
+							print(f"start: {start}")
+							print(f"ziel: {ziel}")
+							ziel_position = schachnotation_to_xy( ziel )
+
+							figur.set_pos(position(ziel_position[0],ziel_position[1]))
+
+				runde_count += 1
+
 
 
 			if event.type == pygame.QUIT:

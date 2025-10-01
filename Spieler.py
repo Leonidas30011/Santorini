@@ -6,6 +6,7 @@ class Spieler:
 	def __init__(self, farbe, name, pos=(0,0)):
 		self.name = name
 		self.farbe = farbe
+		self.pos = pos
 		self.x = pos[0]
 		self.y = pos[1]
 
@@ -14,4 +15,5 @@ class Spieler:
 
 
 	def set_pos(self, pos):
+		self.pos = pos
 		self.x, self.y = pos
