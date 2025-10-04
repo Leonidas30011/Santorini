@@ -53,8 +53,8 @@ def menu( width, height ):
 	exit_button = Button.Button( 0, 0, 100, 70, "Exit", (255, 0, 0) )
 	label = pygame.font.SysFont( "comicsans", 150 ).render( "Santorini", 1000, (255, 255, 0) )
 	zwei_spieler_button = Button.Button( width / 2 - 150, height / 2, 300, 60, "2 Spieler", (133, 58, 100) )
-	drei_spieler_button = Button.Button( width / 2 - 150, height / 2 + 10 + zwei_spieler_button.height, 300, 60,
-										 "3 Spieler", (133, 58, 100) )
+	drei_spieler_button = Button.Button( width / 2 - 150, height / 2 + 10 + zwei_spieler_button.height, 300, 60, "3 Spieler", (133, 58, 100) )
+	one_v_random_button = Button.Button( width / 2 - 150, height / 2 + 20 + zwei_spieler_button.height + drei_spieler_button.height, 300, 60,"1 v random", (133, 58, 100) )
 
 	while True:
 		pygame.time.delay( 60 )
@@ -63,6 +63,7 @@ def menu( width, height ):
 		screen.blit( label, (width / 2 - 325, 100) )
 		zwei_spieler_button.draw( screen )
 		drei_spieler_button.draw( screen )
+		one_v_random_button.draw( screen )
 
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
@@ -79,6 +80,8 @@ def menu( width, height ):
 				if drei_spieler_button.is_clicked( pos ):
 					game( screen, exit_button,3)
 
+				if one_v_random_button.is_clicked( pos ):
+					game( screen, exit_button,1 )
 
 		pygame.display.update()
 
@@ -88,12 +91,17 @@ def game( screen, exit_button, anzahl_spieler ):
 	screen.fill( (0, 0, 0) )
 	pygame.display.set_caption( "Santorini" )
 	spielfeld = Spielfeld( anzahl_spieler, screen )
+	if anzahl_spieler == 1:
+		pygame.display.set_caption( "Santorini RANDOM MODE" )
+
+
+
 
 	input_box1 = InputBox( 800, 100, 100, 32 , anzahl_spieler)
 	input_box1.COLOR_INACTIVE = (0, 0, 255)
 	input_boxes = [input_box1]
 
-	zuege = []
+
 	Spielers = []
 	runde_count = 0
 	farben = ["red", "blue", "green"]

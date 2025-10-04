@@ -1,8 +1,7 @@
 from idlelib.calltip import get_entity
 
 import pygame
-import Building
-import Spieler
+
 class Spielfeld:
 	def __init__(self, anzahl_spieler, screen):
 
