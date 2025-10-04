@@ -1,20 +1,21 @@
+from idlelib.calltip import get_entity
+
 import pygame
+import Building
+import Spieler
 class Spielfeld:
 	def __init__(self, anzahl_spieler, screen):
 
 		self.anzahl_spieler = anzahl_spieler
-		self.feld = [[0 for x in range(5)]for y in range(5)]
+		# Initialisiere mit leeren Listen statt mit 0
+		self.feld = [[[] for x in range(5)] for y in range(5)]
 
 
 
 
 
 
-	def start(self):
 
-		for i in range(5):
-			for j in range(5):
-				self.feld[i][j] = 0
 
 	def draw_field(self, screen):
 
@@ -34,9 +35,79 @@ class Spielfeld:
 	def print_feld(self):
 		for i in range(5):
 			for j in range(5):
-				print(self.feld[i][j], end=" ")
+				if len(self.feld[i][j]) == 0:
+					print(".", end=" ")
+				else:
+					# Zeige die Namen der Entitäten auf dem Feld
+					names = [e.name if hasattr(e, 'name') else str(type(e).__name__) for e in self.feld[i][j]]
+					print(f"[{','.join(names)}]", end=" ")
 			print()
 
+	def get_feld(self):
+		return self.feld
+
+	def get_entity(self, pos):
+		return self.feld[pos[0]-1][pos[1]-1]
+
+	def get_building_on_field(self, pos):
+		"""Gibt das Building-Objekt auf diesem Feld zurück, falls vorhanden"""
+		entities = self.feld[pos[0]-1][pos[1]-1]
+		for entity in entities:
+			if type(entity).__name__ == "Building":
+				return entity
+		return None
+
+	def has_player_on_field(self, pos):
+		"""Prüft, ob ein Spieler auf diesem Feld ist"""
+		entities = self.feld[pos[0]-1][pos[1]-1]
+		for entity in entities:
+			if type(entity).__name__ == "Spieler":
+				return True
+		return False
+
+	def set_feld(self, pos, entity):
+		# Füge Entity zur Liste hinzu (nicht überschreiben!)
+		self.feld[pos[0]-1][pos[1]-1].append(entity)
 
 
+	def delete_feld(self, pos, entity):
+		if entity in self.feld[pos[0]-1][pos[1]-1]:
+			self.feld[pos[0]-1][pos[1]-1].remove(entity)
 
+	def move_entity(self, alte_pos, neue_pos, entity):
+		if entity in self.feld[neue_pos[0]-1][neue_pos[1]-1]:
+			if entity.classname == "Building":
+				if entity.height == 4:
+					print("Spieler können nur auf 3 hohen Gebäuden sein.")
+		self.delete_feld(alte_pos, entity)
+		self.set_feld(neue_pos, entity)
+
+	def build(self, pos, new_building):
+		"""
+		Baut ein Gebäude auf dem Feld oder erhöht die Höhe eines existierenden Gebäudes
+		- Wenn Feld leer ist: neues Building mit height=1 setzen
+		- Wenn Building existiert: height + 1 (max 4)
+		- Wenn Spieler auf Feld: nicht erlaubt
+		"""
+		# Prüfe, ob ein Spieler auf dem Feld ist
+		if self.has_player_on_field(pos):
+			print("Kann nicht bauen, wo Spieler stehen!")
+			return False
+		
+		# Prüfe, ob bereits ein Building existiert
+		existing_building = self.get_building_on_field(pos)
+		
+		if existing_building is None:
+			# Kein Building vorhanden -> neues Building setzen
+			print("Neues Building wird gebaut")
+			self.set_feld(pos, new_building)
+			return True
+		else:
+			# Building existiert -> Höhe erhöhen
+			if existing_building.height < 4:
+				existing_building.set_height(existing_building.height + 1)
+				print(f"Building height erhöht auf {existing_building.height}")
+				return True
+			else:
+				print("Buildings können nur maximal 4 hoch sein!")
+				return False

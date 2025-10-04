@@ -1,7 +1,5 @@
 
-
 import pygame
-
 from Building import Building
 import Button
 from InputBox import InputBox
@@ -18,9 +16,7 @@ def position( x, y ): #übersetzt feld in pixel
 	return x, y
 
 def reverse_position( x,y ):#übersetzt pixel in feld
-
 	y = 750/120 - y/120
-
 	x =  x/120 - 30/120
 	return int(x), int(y)
 
@@ -29,12 +25,10 @@ def schachnotation_to_xy(text):# übersetzt notation in feld
 	buchstabe = text[0].lower()           # macht a,b,c,d,e robust
 	x = ord(buchstabe) - ord('a')  +1  # 'a' → 1, 'b' → 2 ...
 	y = int(text[1])     # Zahl direkt übernehmen
-	print(text,x,y)
 	return x , y
 
 def move_decode(move):
 	print( f"Eingabe in move_decode: {move}" )  # Debug-Ausgabe
-
 	if len( move ) == 2:  # Für Eingaben wie "c1"
 		return move  # Gibt den kompletten String zurück
 
@@ -80,24 +74,20 @@ def menu( width, height ):
 					pygame.display.quit()
 
 				if zwei_spieler_button.is_clicked( pos ):
-					zwei_spieler( screen, exit_button )
+					game( screen, exit_button,2 )
 
 				if drei_spieler_button.is_clicked( pos ):
-					#drei_spieler()
-					pass
+					game( screen, exit_button,3)
+
 
 		pygame.display.update()
 
 
-def zwei_spieler( screen, exit_button ):
+def game( screen, exit_button, anzahl_spieler ):
 
 	screen.fill( (0, 0, 0) )
 	pygame.display.set_caption( "Santorini" )
-
-	anzahl_spieler = 2
-
 	spielfeld = Spielfeld( anzahl_spieler, screen )
-	spielfeld.start()
 
 	input_box1 = InputBox( 800, 100, 100, 32 , anzahl_spieler)
 	input_box1.COLOR_INACTIVE = (0, 0, 255)
@@ -108,21 +98,8 @@ def zwei_spieler( screen, exit_button ):
 	runde_count = 0
 	farben = ["red", "blue", "green"]
 	namen = ["A", "B", "C"]
-
-
-	spielfeld.print_feld()
-
+	all_buildings = [ ]
 	user_eingabe = pygame.USEREVENT + 1
-
-	Gebaeude1 =  (Building(position(2,3)))
-	Gebaeude1.set_height(1)
-	Gebaeude2 =  (Building(position(2,4)))
-	Gebaeude2.set_height(2)
-	Gebaeude3 =  (Building(position(2,5)))
-	Gebaeude3.set_height(3)
-	Gebaeude4 =  (Building(position(3,5)))
-	Gebaeude4.set_height(4)
-	all_buildings = [Gebaeude1, Gebaeude2, Gebaeude3, Gebaeude4]
 
 	run = True
 	while run:
@@ -161,9 +138,10 @@ def zwei_spieler( screen, exit_button ):
 					start = move
 					print(f"start: {start}")
 					start_position = schachnotation_to_xy( start )
-					spieler = Spieler( farben[ runde_count ], namen[ runde_count ],
+					spieler = Spieler( farben[ runde_count % anzahl_spieler ], namen[ runde_count % anzahl_spieler],
 					                   position( start_position[ 0 ], start_position[ 1 ] ) )
 					Spielers.append( spieler )
+					spielfeld.set_feld( start_position, spieler )
 
 				for figur in Spielers:
 
@@ -175,10 +153,32 @@ def zwei_spieler( screen, exit_button ):
 							print(f"start: {start}")
 							print(f"ziel: {ziel}")
 							ziel_position = schachnotation_to_xy( ziel )
+							start_position = schachnotation_to_xy( start )
 
 							figur.set_pos(position(ziel_position[0],ziel_position[1]))
 
+							spielfeld.move_entity(start_position,ziel_position, figur)
+
+
+					if len(input_box1.get_move( runde_count )) == 8:
+						print(f"start-ziel-build: {start, ziel, build}")
+
+						if reverse_position(figur.pos[0],figur.pos[1]) == schachnotation_to_xy(start):
+							print(f"start: {start}")
+							print(f"ziel: {ziel}")
+							ziel_position = schachnotation_to_xy( ziel )
+							start_position = schachnotation_to_xy( start )
+							build_position = schachnotation_to_xy( build )
+
+							figur.set_pos(position(ziel_position[0],ziel_position[1]))
+							building = Building(position(build_position[0],build_position[1]))
+							all_buildings.append(building)
+							spielfeld.move_entity(start_position,ziel_position, figur)
+							spielfeld.build(build_position, building)
+
+
 				runde_count += 1
+				spielfeld.print_feld()
 
 
 
