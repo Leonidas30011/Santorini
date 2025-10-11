@@ -10,6 +10,7 @@ class Button:
         self.text_str = text  # Original-Text speichern
         self.color = color
         self.clicked = False
+
         
         # Text-Rendering im Konstruktor
         self.font = pygame.font.SysFont("comicsans", 40)
@@ -35,3 +36,4 @@ class Button:
 
     def get_width(self):
         return self.width
+

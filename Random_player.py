@@ -1,6 +1,5 @@
-
-class Random_player
-	def __init__(self, farbe, name, anzahl_spieler):
-		self.name = name
-		self.farbe = farbe
-		self.anzahl_spieler = anzahl_spieler
+from Agent import Agent
+class Random_player (Agent):
+	def __init__(self, farbe, name):
+		super().__init__(farbe, name, id)
+		self.type = "Random"

@@ -1,10 +1,47 @@
+from asyncio import events
 
 import pygame
-from Building import Building
+import Label
+from Agent import Agent
 import Button
 from InputBox import InputBox
-from Spieler import Spieler
 from Spielfeld import Spielfeld
+import re
+
+def is_turn(agents, runde_count ):
+	current_index = runde_count % len( agents )
+	return agents[ current_index ]
+
+def valid_move_syntax(move_string):
+	# Regex-Pattern für gültige Felder (a-e und 1-5)
+	field_pattern = r'[a-eA-E][1-5]'
+
+	# Muster für die verschiedenen Eingabeformate
+	patterns = {
+		'start_only': rf'^({field_pattern})$',  # z.B. "a1"
+		'start_ziel': rf'^({field_pattern})-({field_pattern})$',  # z.B. "a1-b2"
+		'full_move': rf'^({field_pattern})-({field_pattern}),({field_pattern})$'  # z.B. "a1-b2-e5"
+	}
+
+	# Prüfen, welches Muster passt
+	for pattern_name, pattern in patterns.items():
+		match = re.match( pattern, move_string )
+		if match:
+			return (True, None)
+
+	# Fehlermeldungen für verschiedene Fehlertypen
+	if not move_string:
+		return (False, "Eingabe ist leer")
+
+	# Prüfe auf ungültige Buchstaben oder Zahlen
+	if re.search( r'[f-zF-Z]', move_string ):
+		return (False, "Ungültiger Buchstabe: Nur a-e erlaubt")
+
+	if re.search( r'[6-9]|0', move_string ):
+		return (False, "Ungültige Zahl: Nur 1-5 erlaubt")
+
+	# Allgemeiner Formatfehler
+	return (False, "Ungültiges Format. Erwarte: a1, a1-b2 oder a1-b2-e5")
 
 
 def position( x, y ): #übersetzt feld in pixel
@@ -45,25 +82,66 @@ def move_decode(move):
 	return None
 
 
+def move(is_turn_agent):
+
+	# eingabe = input("Welches Feld soll gezogen werden?")
+	waiting = True
+	while waiting:
+		if is_turn_agent.type == "human":
+			input_move = is_turn_agent.agent_move()
+			if input_move != None:
+				waiting = False
+
+
+
+	# prüfe eingabe auf syntax
+	if valid_move_syntax(input_move):
+		pass
+
+
+	# prüfe eingabe auf regeln
+	# wenn nicht, neue eingabe!
+	# sonst zu ausführen
+	pass
+
+
 def menu( width, height ):
 	win_size = (width, height)
 	screen = pygame.display.set_mode( win_size )
 	pygame.display.set_caption( "Santorini" )
 
 	exit_button = Button.Button( 0, 0, 100, 70, "Exit", (255, 0, 0) )
-	label = pygame.font.SysFont( "comicsans", 150 ).render( "Santorini", 1000, (255, 255, 0) )
-	zwei_spieler_button = Button.Button( width / 2 - 150, height / 2, 300, 60, "2 Spieler", (133, 58, 100) )
-	drei_spieler_button = Button.Button( width / 2 - 150, height / 2 + 10 + zwei_spieler_button.height, 300, 60, "3 Spieler", (133, 58, 100) )
-	one_v_random_button = Button.Button( width / 2 - 150, height / 2 + 20 + zwei_spieler_button.height + drei_spieler_button.height, 300, 60,"1 v random", (133, 58, 100) )
+	title = pygame.font.SysFont( "comicsans", 150 ).render( "Santorini", 1000, (255, 255, 0) )
+	label = pygame.font.SysFont( "comicsans", 50 ).render( "Wähle die Spieler", 1000, (255, 255, 0) )
+	human_one = Button.Button( width / 2 - 150, height / 2, 300, 60, "1. Mensch", (133, 58, 100) )
+	human_two = Button.Button( width / 2 - 150, height / 2 + 10 + human_one.height, 300, 60, "2. Mensch", (133, 58, 100) )
+	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 60,"3. Mensch", (133, 58, 100) )
+	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 60,"1. Random Agent", (133, 58, 100) )
+	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 60,"2. Random Agent", (133, 58, 100) )
+
+	start_button =  Button.Button(width / 2 + 200, height / 2 + 100, 200, 60, "Start", (0, 136, 0))
+
+	ausgabe_label = Label.Label(width /2 + 200, height - 200, 200, 60, "Ausgabe", (0, 136, 0),20)
 
 	while True:
 		pygame.time.delay( 60 )
+		screen.fill( (0, 0, 0) )
 
 		exit_button.draw( screen )
-		screen.blit( label, (width / 2 - 325, 100) )
-		zwei_spieler_button.draw( screen )
-		drei_spieler_button.draw( screen )
-		one_v_random_button.draw( screen )
+		screen.blit( title, (width / 2 - 325, 100) )
+		screen.blit( label, (width / 2 - 150, 300) )
+		ausgabe_label.draw(screen)
+
+		human_one.draw( screen )
+		human_two.draw( screen )
+		human_three.draw( screen )
+		random_agent1.draw( screen )
+		random_agent2.draw( screen )
+
+		start_button.draw(screen)
+
+
+
 
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
@@ -74,131 +152,136 @@ def menu( width, height ):
 				if exit_button.is_clicked( pos ):
 					pygame.display.quit()
 
-				if zwei_spieler_button.is_clicked( pos ):
-					game( screen, exit_button,2 )
+				anzahl_spieler = 0
+				if start_button.is_clicked(pos):
+					if human_one.clicked == True:
+						anzahl_spieler +=  1
+					if human_two.clicked == True:
+						anzahl_spieler += 1
+					if human_three.clicked == True:
+						anzahl_spieler += 1
+					if random_agent1.clicked == True:
+						anzahl_spieler += 1
+					if random_agent2.clicked == True:
+						anzahl_spieler += 1
 
-				if drei_spieler_button.is_clicked( pos ):
-					game( screen, exit_button,3)
+					if anzahl_spieler > 3:
+						ausgabe_label.set_text("Du kannst maximal 3 Spieler einladen!")
+					elif anzahl_spieler < 2:
+						ausgabe_label.set_text("Du musst mindestens 2 Spieler einladen!")
+					else:
+						agents_names = []
+						for button in [human_one, human_two, human_three, random_agent1, random_agent2]:
+							if button.clicked == True:
+								agents_names.append(button.text_str)
 
-				if one_v_random_button.is_clicked( pos ):
-					game( screen, exit_button,1 )
+							farben = [ (255, 0, 0), (0, 0, 255), (0, 255, 0) ]
+							agents = []
+						for i, agent_name in enumerate( agents_names ):
+							if "Random" in agent_name:
+								agent = Agent( farben[ i ], f"Random {i + 1}", i + 1, "random" )
+							if "Mensch" in agent_name:
+								agent = Agent( farben[ i ], f"Mensch {i + 1}", i + 1, "human" )
+							agents.append( agent )
+							print(agent.name)
+						game( screen, exit_button, agents)
+						return
+
+
+				if human_one.is_clicked( pos ):
+					if human_one.clicked == False:
+						human_one.color = (0, 136, 0)
+						human_one.clicked = True
+					else:
+						human_one.color = (133, 58, 100)
+						human_one.clicked = False
+
+				if human_two.is_clicked( pos ):
+					if human_two.clicked == False:
+						human_two.color = (0, 136, 0)
+						human_two.clicked = True
+					else:
+						human_two.color = (133, 58, 100)
+						human_two.clicked = False
+
+				if human_three.is_clicked( pos ):
+					if human_three.clicked == False:
+						human_three.color = (0, 136, 0)
+						human_three.clicked = True
+					else:
+						human_three.color = (133, 58, 100)
+						human_three.clicked = False
+
+				if random_agent1.is_clicked( pos ):
+					if random_agent1.clicked == False:
+						random_agent1.color = (0, 136, 0)
+						random_agent1.clicked = True
+					else:
+						random_agent1.color = (133, 58, 100)
+						random_agent1.clicked = False
+
+				if random_agent2.is_clicked( pos ):
+					if random_agent2.clicked == False:
+						random_agent2.color = (0, 136, 0)
+						random_agent2.clicked = True
+					else:
+						random_agent2.color = (133, 58, 100)
+						random_agent2.clicked = False
+
+
+
+
 
 		pygame.display.update()
 
 
-def game( screen, exit_button, anzahl_spieler ):
+def game( screen, exit_button, agents ):
 
 	screen.fill( (0, 0, 0) )
 	pygame.display.set_caption( "Santorini" )
-	spielfeld = Spielfeld( anzahl_spieler, screen )
-	if anzahl_spieler == 1:
-		pygame.display.set_caption( "Santorini RANDOM MODE" )
+	input_boxes = []
+	y_pos = 100
+	for agent in agents:
+		if agent.type == "human":
+			box = InputBox( 100, y_pos, 100, 50, agent.farbe, agent.id )
+			input_boxes.append( box )
+			y_pos += 30
 
+	spielfeld = Spielfeld(  screen )
 
-
-
-	input_box1 = InputBox( 800, 100, 100, 32 , anzahl_spieler)
-	input_box1.COLOR_INACTIVE = (0, 0, 255)
-	input_boxes = [input_box1]
-
-
-	Spielers = []
 	runde_count = 0
-	farben = ["red", "blue", "green"]
-	namen = ["A", "B", "C"]
-	all_buildings = [ ]
-	user_eingabe = pygame.USEREVENT + 1
-
 	run = True
 	while run:
 		pygame.time.delay( 60 )
 		screen.fill( (0, 0, 0) )
 		exit_button.draw( screen )
 		spielfeld.draw_field( screen )
+		for input_box in input_boxes:
+			input_box.draw( screen )
 
-		for building in all_buildings:
-			building.draw(screen)
-		for spieler in Spielers:
-			spieler.draw( screen )
-		for box in input_boxes:
-			box.update()
-		for box in input_boxes:
-			box.draw( screen )
+
+
+
+		is_turn_agent = is_turn( agents, runde_count )
+		move( is_turn_agent )
+
+
+
 
 		for event in pygame.event.get():
-
-			if event.type == user_eingabe:
-
-				move = move_decode( input_box1.get_move( runde_count ) )
-				print (f"move und runde nr:{move, runde_count}")
-				try:
-					start = move[0]
-
-				except: pass
-				try:
-					ziel = move[1]
-				except: pass
-				try:
-					build = move[2]
-				except: pass
-
-				if  len(input_box1.get_move( runde_count )) == 2:
-					start = move
-					print(f"start: {start}")
-					start_position = schachnotation_to_xy( start )
-					spieler = Spieler( farben[ runde_count % anzahl_spieler ], namen[ runde_count % anzahl_spieler],
-					                   position( start_position[ 0 ], start_position[ 1 ] ) )
-					Spielers.append( spieler )
-					spielfeld.set_feld( start_position, spieler )
-
-				for figur in Spielers:
-
-
-					if len(input_box1.get_move( runde_count )) == 5:
-						print(f"start-ziel: {start, ziel}")
-
-						if reverse_position(figur.pos[0],figur.pos[1]) == schachnotation_to_xy(start):
-							print(f"start: {start}")
-							print(f"ziel: {ziel}")
-							ziel_position = schachnotation_to_xy( ziel )
-							start_position = schachnotation_to_xy( start )
-
-							figur.set_pos(position(ziel_position[0],ziel_position[1]))
-
-							spielfeld.move_entity(start_position,ziel_position, figur)
-
-
-					if len(input_box1.get_move( runde_count )) == 8:
-						print(f"start-ziel-build: {start, ziel, build}")
-
-						if reverse_position(figur.pos[0],figur.pos[1]) == schachnotation_to_xy(start):
-							print(f"start: {start}")
-							print(f"ziel: {ziel}")
-							ziel_position = schachnotation_to_xy( ziel )
-							start_position = schachnotation_to_xy( start )
-							build_position = schachnotation_to_xy( build )
-
-							figur.set_pos(position(ziel_position[0],ziel_position[1]))
-							building = Building(position(build_position[0],build_position[1]))
-							all_buildings.append(building)
-							spielfeld.move_entity(start_position,ziel_position, figur)
-							spielfeld.build(build_position, building)
-
-
-				runde_count += 1
-				spielfeld.print_feld()
-
-
-
 			if event.type == pygame.QUIT:
 				run = False
-			for box in input_boxes:
-				box.handle_event( event, main)
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				pos = pygame.mouse.get_pos()
+
 				if exit_button.is_clicked( pos ):
-					pygame.quit()
+					pygame.display.quit()
+
+			for input_box in input_boxes:
+				input_box.handle_event( event, main )
+
 		pygame.display.update()
+		runde_count += 1
 
 
 def main():

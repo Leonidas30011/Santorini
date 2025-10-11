@@ -3,9 +3,9 @@ from idlelib.calltip import get_entity
 import pygame
 
 class Spielfeld:
-	def __init__(self, anzahl_spieler, screen):
+	def __init__(self, screen):
 
-		self.anzahl_spieler = anzahl_spieler
+
 		# Initialisiere mit leeren Listen statt mit 0
 		self.feld = [[[] for x in range(5)] for y in range(5)]
 

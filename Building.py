@@ -9,8 +9,7 @@ class Building:
 		self.farbe2 = 183,163,103
 		self.farbe3 = 116,101,55
 		self.farbe4 = 19,83,243
-		self.x = pos[0]
-		self.y = pos[1]
+
 		self.height = 1
 
 	def draw(self, screen):
