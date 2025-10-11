@@ -1,6 +1,7 @@
-from idlelib.calltip import get_entity
 
 import pygame
+import Building
+import Figur
 
 class Spielfeld:
 	def __init__(self, screen):
@@ -8,12 +9,6 @@ class Spielfeld:
 
 		# Initialisiere mit leeren Listen statt mit 0
 		self.feld = [[[] for x in range(5)] for y in range(5)]
-
-
-
-
-
-
 
 
 	def draw_field(self, screen):
@@ -30,6 +25,16 @@ class Spielfeld:
 					letter = pygame.font.SysFont( "comicsans", 120 ).render( let[ j ], True, (255, 255, 0) )
 					screen.blit( letter, (120 + j * 120, 60 + 5 * 120) )
 
+		for i in range(5):
+			for j in range(5):
+				entities = self.feld[ i ][ j ]
+				for entity in entities:
+					if isinstance( entity, Building.Building ):
+						entity.draw( screen, 150 + i * 120, 630 - j * 120 )
+						print( "malt" )
+					if isinstance( entity, Figur.Figur ):
+						entity.draw( screen, 150 + i * 120, 630 - j * 120 )
+
 
 	def print_feld(self):
 		for i in range(5):
@@ -45,8 +50,22 @@ class Spielfeld:
 	def get_feld(self):
 		return self.feld
 
-	def get_entity(self, pos):
-		return self.feld[pos[0]-1][pos[1]-1]
+	def get_figur(self, posx, posy):
+		entities = self.feld[ posy - 1 ][ posx - 1 ]
+		for entity in entities:
+			if type( entity ).__name__ == "Figur":
+				return entity
+		return None
+
+	def get_figur_id(self, posx, posy):
+		entities = self.feld[ posy - 1 ][ posx - 1 ]
+		for entity in entities:
+			if isinstance( entity, Figur.Figur ):
+				return int(entity.get_id())
+		return None
+
+	def get_entity(self, posx, posy):
+		return self.feld[posx-1][posy-1]
 
 	def get_building_on_field(self, pos):
 		"""Gibt das Building-Objekt auf diesem Feld zurück, falls vorhanden"""
@@ -60,7 +79,7 @@ class Spielfeld:
 		"""Prüft, ob ein Spieler auf diesem Feld ist"""
 		entities = self.feld[pos[0]-1][pos[1]-1]
 		for entity in entities:
-			if type(entity).__name__ == "Spieler":
+			if type(entity).__name__ == "Figur":
 				return True
 		return False
 

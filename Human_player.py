@@ -1,14 +1,12 @@
-from pygame.pypm import Input
-
+import pygame
 from Agent import Agent
-from InputBox import InputBox
+
 
 
 class Random_player (Agent):
-	def __init__(self, farbe, name):
-		super().__init__(farbe, name, id)
-		self.type = "Mensch"
+	def __init__(self, farbe, name, id, type):
+		super().__init__(farbe, name, id, "Mensch")
 
 
-	def agent_move(self):
-		event
+
+

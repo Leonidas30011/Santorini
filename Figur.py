@@ -1,18 +1,18 @@
 import pygame
 import pygame.font
+import Agent
 
 
 class Figur:
-	def __init__(self, farbe, name, pos=(0,0)):
-		self.name = name
+	def __init__(self,  farbe,id ):
+
+		self.id = int(id)
 		self.farbe = farbe
-		self.pos = pos
+
+	def draw( self, screen,x,y):
+		pygame.draw.circle(screen, self.farbe, (x, y), 30)
 
 
-	def draw(self, screen):
-		pygame.draw.circle(screen, self.farbe, (self.x, self.y), 30)
 
-
-	def set_pos(self, pos):
-		self.pos = pos
-		self.x, self.y = pos
+	def get_id(self):
+		return int(self.id)

@@ -16,24 +16,36 @@ class InputBox:
         self.txt_surface = self.FONT.render( self.text, True, self.color )
         self.playerid = playerid
 
-
-
-    def handle_event( self, event, main):
-
-
+    def handle_event( self, event, main ):
         if event.type == pg.MOUSEBUTTONDOWN:
-            pass
+            if self.rect.collidepoint( event.pos ):
+                self.active = True
+
+
+            else:
+                self.active = False
+
 
         if event.type == pg.KEYDOWN:
+            if self.active:  # Nur wenn InputBox aktiv ist
+                if event.key == pg.K_BACKSPACE:
+                    self.text = self.text[ :-1 ]
+                    # Text-Surface NEU RENDERN nach Backspace
+                    self.txt_surface = self.FONT.render( self.text, True, self.color )
 
-            if event.key == pg.K_RETURN:
-                eve = pg.event.Event( pg.USEREVENT, playerid=self.playerid, zug=self.text )
-                pg.event.post( eve )
-                self.text = ''
-                self.txt_surface = self.FONT.render( self.text, True, self.color )
+                elif event.key == pg.K_RETURN:
+                    if self.text:  # Nur wenn Text vorhanden
+                        user_eingabe = pygame.event.Event( pygame.USEREVENT + 1, user_input=self.text )
+                        pygame.event.post( user_eingabe )
+                        print( f"Eingabe bestätigt: {self.text}" )
+                    self.text = ''
+                    # Text-Surface NEU RENDERN nach Enter
+                    self.txt_surface = self.FONT.render( self.text, True, self.color )
 
-
-
+                else:
+                    self.text += event.unicode
+                    # Text-Surface NEU RENDERN nach jedem Zeichen
+                    self.txt_surface = self.FONT.render( self.text, True, self.color )
 
     def update( self ):
         # Resize the box if the text is too long.

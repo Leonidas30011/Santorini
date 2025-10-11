@@ -1,11 +1,13 @@
-from asyncio import events
 
 import pygame
+
+import Figur
 import Label
 from Agent import Agent
 import Button
 from InputBox import InputBox
 from Spielfeld import Spielfeld
+import Building
 import re
 
 def is_turn(agents, runde_count ):
@@ -44,6 +46,52 @@ def valid_move_syntax(move_string):
 	return (False, "Ungültiges Format. Erwarte: a1, a1-b2 oder a1-b2-e5")
 
 
+def validate_move_rules(start, ziel, build, feld, agent, runde_count):
+	if start == None:
+		print("Startfeld ist None")
+		return False
+	start_x = schachnotation_to_xy(start)[0]
+	start_y = schachnotation_to_xy(start)[1]
+
+	if ziel != None:
+
+		ziel_x = schachnotation_to_xy(ziel)[0]
+		ziel_y = schachnotation_to_xy(ziel)[1]
+		if abs( start_x - ziel_x ) > 1 or abs( start_y - ziel_y ) > 1:  # Distanz zwischen feldern
+			return False
+		if feld.get_figur_id( start_x, start_y ) != agent.id:  # Startfeld beinhaltet nicht eigene Figur
+			return False
+		if isinstance( feld.get_figur( ziel_x, ziel_y ), Figur.Figur ):
+			return False
+
+		if build != None:
+			build_x = schachnotation_to_xy(build)[0]
+			build_y = schachnotation_to_xy(build)[1]
+			if abs( ziel_x - build_x ) > 1 or abs( ziel_y - build_y ) > 1:
+				return False
+
+			if feld.get_figur( build_x, build_y ) != 0:  # Baufeld beinhaltet irgendeine Figur
+				return False
+
+			if feld.get_building_on_field( ziel_x, ziel_y ).height == 4:  # Turm 4 hoch, kein gülziges Zielfeld
+				return False
+			if feld.get_building_on_field( build_x, build_y ).height == 4:  # Turm ist schon 4 hoch
+				return False
+
+
+		else:
+			print("Baufeld ist None")
+		# if gewinnender zug:
+		# 	    return gewonnen
+
+	else:
+		print("Zielfeld ist None")
+		if runde_count < 6:
+			print( "Platzier züge" )
+
+
+	return True
+
 def position( x, y ): #übersetzt feld in pixel
 	y = 750 - y * 120 # 5*120=600
 	if type(x ) == "str":
@@ -60,49 +108,35 @@ def reverse_position( x,y ):#übersetzt pixel in feld
 def schachnotation_to_xy(text):# übersetzt notation in feld
 	print(f"text ankommend in schachnotation {text}")
 	buchstabe = text[0].lower()           # macht a,b,c,d,e robust
-	x = ord(buchstabe) - ord('a')  +1  # 'a' → 1, 'b' → 2 ...
+	x = ord(buchstabe) - ord('a') +1   # 'a' → 1, 'b' → 2 ...
 	y = int(text[1])     # Zahl direkt übernehmen
 	return x , y
 
 def move_decode(move):
 	print( f"Eingabe in move_decode: {move}" )  # Debug-Ausgabe
 	if len( move ) == 2:  # Für Eingaben wie "c1"
-		return move  # Gibt den kompletten String zurück
+		start = move[0:2]
+		ziel = None
+		build = None
 
 	elif len( move ) == 5:  # Für Eingaben wie "c1-d3"
 		start = move[ 0:2 ]  # Nimmt die ersten zwei Zeichen (z.B. "c1")
 		ziel = move[ 3:5 ]  # Nimmt die letzten zwei Zeichen (z.B. "d3")
-		return start, ziel
+		build = None
+
 
 	elif len( move ) == 8:  # Für Eingaben wie "c1-d3-e4"
 		start = move[ 0:2 ]
 		ziel = move[ 3:5 ]
 		build = move[ 6:8 ]
-		return start, ziel, build
-	return None
-
-
-def move(is_turn_agent):
-
-	# eingabe = input("Welches Feld soll gezogen werden?")
-	waiting = True
-	while waiting:
-		if is_turn_agent.type == "human":
-			input_move = is_turn_agent.agent_move()
-			if input_move != None:
-				waiting = False
+	else:
+		print("Fehlerhafte Eingabe!")
+		return None
+	return start, ziel, build
 
 
 
-	# prüfe eingabe auf syntax
-	if valid_move_syntax(input_move):
-		pass
 
-
-	# prüfe eingabe auf regeln
-	# wenn nicht, neue eingabe!
-	# sonst zu ausführen
-	pass
 
 
 def menu( width, height ):
@@ -236,20 +270,22 @@ def menu( width, height ):
 
 
 def game( screen, exit_button, agents ):
-
+	width = screen.get_width()
 	screen.fill( (0, 0, 0) )
 	pygame.display.set_caption( "Santorini" )
 	input_boxes = []
 	y_pos = 100
 	for agent in agents:
 		if agent.type == "human":
-			box = InputBox( 100, y_pos, 100, 50, agent.farbe, agent.id )
+			box = InputBox( width / 2 + 250, y_pos, 250, 50, agent.farbe, agent.id )
 			input_boxes.append( box )
-			y_pos += 30
+			y_pos += 60
 
 	spielfeld = Spielfeld(  screen )
-
+	user_eingabe = pygame.USEREVENT + 1
 	runde_count = 0
+
+	current_player = Label.Label( 120, 30, 200, 60, "Aktueller Spieler:", (0, 136, 0),20)
 	run = True
 	while run:
 		pygame.time.delay( 60 )
@@ -263,25 +299,67 @@ def game( screen, exit_button, agents ):
 
 
 		is_turn_agent = is_turn( agents, runde_count )
-		move( is_turn_agent )
-
-
+		current_player.set_text( f"Aktueller Spieler: {is_turn_agent.name}" )
+		current_player.draw(screen)
 
 
 		for event in pygame.event.get():
+			# eingabe = input("Welches Feld soll gezogen werden?")
+			if event.type == user_eingabe:
+
+				input_move = event.user_input
+				print(f"Eingabe in Gameschleife ankommend: {input_move}")
+
+				# prüfe eingabe auf syntax
+				if valid_move_syntax( input_move ):
+					move = move_decode( input_move )
+
+					# prüfe eingabe auf regeln
+					if validate_move_rules(move[0], move[1], move[2], spielfeld, is_turn_agent, runde_count):
+						start_x = schachnotation_to_xy(move[0])[0]
+						start_y = schachnotation_to_xy(move[0])[1]
+						start =  start_x, start_y
+						if move[1] != None:
+							ziel_x, ziel_y = schachnotation_to_xy(move[1])
+							ziel = ziel_x, ziel_y
+							spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
+							if move[2] != None:
+								build_x, build_y = schachnotation_to_xy(move[2])
+								build = build_x, build_y
+								new_building = Building.Building()
+								spielfeld.build(build, new_building)
+						else:
+							spielfeld.set_feld(start, Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
+					else:
+						print("Eingabe ist nicht möglich!")
+						continue
+
+				else:
+					print("Eingabe ist nicht korrekt!")
+					continue
+
+			# wenn nicht, neue eingabe!
+			# sonst zug ausführen
+
+				runde_count += 1
+
+
 			if event.type == pygame.QUIT:
 				run = False
+				pygame.display.quit()
+
 			if event.type == pygame.MOUSEBUTTONDOWN:
 				pos = pygame.mouse.get_pos()
 
 				if exit_button.is_clicked( pos ):
+					run = False
 					pygame.display.quit()
 
 			for input_box in input_boxes:
 				input_box.handle_event( event, main )
 
 		pygame.display.update()
-		runde_count += 1
+
 
 
 def main():
