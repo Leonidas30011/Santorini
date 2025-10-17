@@ -31,7 +31,7 @@ class Spielfeld:
 				for entity in entities:
 					if isinstance( entity, Building.Building ):
 						entity.draw( screen, 150 + i * 120, 630 - j * 120 )
-						print( "malt" )
+
 					if isinstance( entity, Figur.Figur ):
 						entity.draw( screen, 150 + i * 120, 630 - j * 120 )
 

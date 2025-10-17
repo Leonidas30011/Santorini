@@ -53,7 +53,7 @@ def validate_move_rules(start, ziel, build, feld, agent, runde_count):
 	start_x = schachnotation_to_xy(start)[0]
 	start_y = schachnotation_to_xy(start)[1]
 
-	if ziel != None:
+	if ziel != 0:
 
 		ziel_x = schachnotation_to_xy(ziel)[0]
 		ziel_y = schachnotation_to_xy(ziel)[1]
@@ -64,7 +64,7 @@ def validate_move_rules(start, ziel, build, feld, agent, runde_count):
 		if isinstance( feld.get_figur( ziel_x, ziel_y ), Figur.Figur ):
 			return False
 
-		if build != None:
+		if build != 0:
 			build_x = schachnotation_to_xy(build)[0]
 			build_y = schachnotation_to_xy(build)[1]
 			if abs( ziel_x - build_x ) > 1 or abs( ziel_y - build_y ) > 1:
@@ -116,13 +116,13 @@ def move_decode(move):
 	print( f"Eingabe in move_decode: {move}" )  # Debug-Ausgabe
 	if len( move ) == 2:  # Für Eingaben wie "c1"
 		start = move[0:2]
-		ziel = None
-		build = None
+		ziel = 0
+		build = 0
 
 	elif len( move ) == 5:  # Für Eingaben wie "c1-d3"
 		start = move[ 0:2 ]  # Nimmt die ersten zwei Zeichen (z.B. "c1")
 		ziel = move[ 3:5 ]  # Nimmt die letzten zwei Zeichen (z.B. "d3")
-		build = None
+		build = 0
 
 
 	elif len( move ) == 8:  # Für Eingaben wie "c1-d3-e4"
@@ -316,14 +316,15 @@ def game( screen, exit_button, agents ):
 
 					# prüfe eingabe auf regeln
 					if validate_move_rules(move[0], move[1], move[2], spielfeld, is_turn_agent, runde_count):
+
 						start_x = schachnotation_to_xy(move[0])[0]
 						start_y = schachnotation_to_xy(move[0])[1]
 						start =  start_x, start_y
-						if move[1] != None:
+						if move[1] != 0:
 							ziel_x, ziel_y = schachnotation_to_xy(move[1])
 							ziel = ziel_x, ziel_y
 							spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
-							if move[2] != None:
+							if move[2] != 0:
 								build_x, build_y = schachnotation_to_xy(move[2])
 								build = build_x, build_y
 								new_building = Building.Building()
