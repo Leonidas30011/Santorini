@@ -10,7 +10,21 @@ from Spielfeld import Spielfeld
 import Building
 import re
 
-def is_turn(agents, runde_count ):
+def is_turn(agents, runde_count , anzahl_spieler):
+	if anzahl_spieler == 2 :
+		if runde_count < 2:
+			return agents[0]
+		if runde_count < 4:
+			return agents[1]
+	if anzahl_spieler == 3:
+		if runde_count < 2:
+			return agents[ 0 ]
+		if runde_count < 4:
+			return agents[ 1 ]
+		if runde_count < 6:
+			return agents[ 2 ]
+
+
 	current_index = runde_count % len( agents )
 	return agents[ current_index ]
 
@@ -47,36 +61,47 @@ def valid_move_syntax(move_string):
 
 
 def validate_move_rules(start, ziel, build, feld, agent, runde_count):
-	if start == None:
+	if start == 0:
 		print("Startfeld ist None")
 		return False
-	start_x = schachnotation_to_xy(start)[0]
-	start_y = schachnotation_to_xy(start)[1]
+	start_x = start[0]
+	start_y = start[1]
 
-	if ziel != 0:
+	if ziel != (0,0):
 
-		ziel_x = schachnotation_to_xy(ziel)[0]
-		ziel_y = schachnotation_to_xy(ziel)[1]
+		ziel_x = ziel[0]
+		ziel_y = ziel[1]
 		if abs( start_x - ziel_x ) > 1 or abs( start_y - ziel_y ) > 1:  # Distanz zwischen feldern
+			print("Feld ist zu weit")
 			return False
 		if feld.get_figur_id( start_x, start_y ) != agent.id:  # Startfeld beinhaltet nicht eigene Figur
+			print("Startfeld beinhaltet keine eigene Figur")
+
+			print(agent.id)
+			print(feld.get_figur_id( start_x, start_y ))
 			return False
 		if isinstance( feld.get_figur( ziel_x, ziel_y ), Figur.Figur ):
+			print("Zielfeld beinhaltet Figur")
 			return False
 
-		if build != 0:
-			build_x = schachnotation_to_xy(build)[0]
-			build_y = schachnotation_to_xy(build)[1]
+		if build !=(0,0):
+			build_x = build[0]
+			build_y = build[1]
 			if abs( ziel_x - build_x ) > 1 or abs( ziel_y - build_y ) > 1:
+				print("Baufeld ist zu weit")
 				return False
 
-			if feld.get_figur( build_x, build_y ) != 0:  # Baufeld beinhaltet irgendeine Figur
+			if feld.get_figur( build_x, build_y ) is not None:  # Baufeld beinhaltet irgendeine Figur
+				print("Baufeld beinhaltet eine Figur")
+				print(feld.get_figur( build_x, build_y ))
 				return False
 
-			if feld.get_building_on_field( ziel_x, ziel_y ).height == 4:  # Turm 4 hoch, kein gülziges Zielfeld
-				return False
-			if feld.get_building_on_field( build_x, build_y ).height == 4:  # Turm ist schon 4 hoch
-				return False
+			if feld.get_building_on_field(ziel) is not None:
+				if feld.get_building_on_field( ziel).height == 4:  # Turm 4 hoch, kein gülziges Zielfeld
+					return False
+			if feld.get_building_on_field(build) is not None:
+				if feld.get_building_on_field( build ).height == 4:  # Turm ist schon 4 hoch
+					return False
 
 
 		else:
@@ -106,11 +131,12 @@ def reverse_position( x,y ):#übersetzt pixel in feld
 	return int(x), int(y)
 
 def schachnotation_to_xy(text):# übersetzt notation in feld
-	print(f"text ankommend in schachnotation {text}")
-	buchstabe = text[0].lower()           # macht a,b,c,d,e robust
-	x = ord(buchstabe) - ord('a') +1   # 'a' → 1, 'b' → 2 ...
-	y = int(text[1])     # Zahl direkt übernehmen
-	return x , y
+	if text != 0:
+		buchstabe = text[0].lower()           # macht a,b,c,d,e robust
+		x = ord(buchstabe) - ord('a') +1   # 'a' → 1, 'b' → 2 ...
+		y = int(text[1])     # Zahl direkt übernehmen
+		return x , y
+	return 0, 0
 
 def move_decode(move):
 	print( f"Eingabe in move_decode: {move}" )  # Debug-Ausgabe
@@ -209,7 +235,7 @@ def menu( width, height ):
 							if button.clicked == True:
 								agents_names.append(button.text_str)
 
-							farben = [ (255, 0, 0), (0, 0, 255), (0, 255, 0) ]
+							farben = [ (255, 0, 0), (0, 255, 0), (0, 0, 255) ]
 							agents = []
 						for i, agent_name in enumerate( agents_names ):
 							if "Random" in agent_name:
@@ -218,6 +244,7 @@ def menu( width, height ):
 								agent = Agent( farben[ i ], f"Mensch {i + 1}", i + 1, "human" )
 							agents.append( agent )
 							print(agent.name)
+							print(agent.id)
 						game( screen, exit_button, agents)
 						return
 
@@ -275,11 +302,13 @@ def game( screen, exit_button, agents ):
 	pygame.display.set_caption( "Santorini" )
 	input_boxes = []
 	y_pos = 100
+	anzahl_spieler = 0
 	for agent in agents:
 		if agent.type == "human":
 			box = InputBox( width / 2 + 250, y_pos, 250, 50, agent.farbe, agent.id )
 			input_boxes.append( box )
 			y_pos += 60
+			anzahl_spieler += 1
 
 	spielfeld = Spielfeld(  screen )
 	user_eingabe = pygame.USEREVENT + 1
@@ -298,7 +327,8 @@ def game( screen, exit_button, agents ):
 
 
 
-		is_turn_agent = is_turn( agents, runde_count )
+		is_turn_agent = is_turn( agents, runde_count , anzahl_spieler)
+
 		current_player.set_text( f"Aktueller Spieler: {is_turn_agent.name}" )
 		current_player.draw(screen)
 
@@ -313,20 +343,22 @@ def game( screen, exit_button, agents ):
 				# prüfe eingabe auf syntax
 				if valid_move_syntax( input_move ):
 					move = move_decode( input_move )
+					start_x = schachnotation_to_xy( move[ 0 ] )[ 0 ]
+					start_y = schachnotation_to_xy( move[ 0 ] )[ 1 ]
+					start = start_x, start_y
+					print(move)
+					ziel_x= schachnotation_to_xy( move[ 1 ] )[0]
+					ziel_y = schachnotation_to_xy( move[ 1 ] )[1]
+					ziel = ziel_x, ziel_y
+					build_x = schachnotation_to_xy( move[ 2 ] )[0]
+					build_y = schachnotation_to_xy( move[ 2 ] )[1]
+					build = build_x, build_y
 
 					# prüfe eingabe auf regeln
-					if validate_move_rules(move[0], move[1], move[2], spielfeld, is_turn_agent, runde_count):
-
-						start_x = schachnotation_to_xy(move[0])[0]
-						start_y = schachnotation_to_xy(move[0])[1]
-						start =  start_x, start_y
+					if validate_move_rules(start, ziel, build, spielfeld, is_turn_agent, runde_count):
 						if move[1] != 0:
-							ziel_x, ziel_y = schachnotation_to_xy(move[1])
-							ziel = ziel_x, ziel_y
 							spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
 							if move[2] != 0:
-								build_x, build_y = schachnotation_to_xy(move[2])
-								build = build_x, build_y
 								new_building = Building.Building()
 								spielfeld.build(build, new_building)
 						else:

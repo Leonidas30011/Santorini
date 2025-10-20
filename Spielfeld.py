@@ -51,14 +51,14 @@ class Spielfeld:
 		return self.feld
 
 	def get_figur(self, posx, posy):
-		entities = self.feld[ posy - 1 ][ posx - 1 ]
+		entities = self.feld[ posx - 1 ][ posy - 1 ]
 		for entity in entities:
 			if type( entity ).__name__ == "Figur":
 				return entity
 		return None
 
 	def get_figur_id(self, posx, posy):
-		entities = self.feld[ posy - 1 ][ posx - 1 ]
+		entities = self.feld[ posx - 1 ][ posy - 1 ]
 		for entity in entities:
 			if isinstance( entity, Figur.Figur ):
 				return int(entity.get_id())
@@ -69,7 +69,7 @@ class Spielfeld:
 
 	def get_building_on_field(self, pos):
 		"""Gibt das Building-Objekt auf diesem Feld zurück, falls vorhanden"""
-		entities = self.feld[pos[0]-1][pos[1]-1]
+		entities = self.feld[int(pos[0]) - 1][int(pos[1]) - 1]
 		for entity in entities:
 			if type(entity).__name__ == "Building":
 				return entity

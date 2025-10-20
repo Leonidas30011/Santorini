@@ -4,7 +4,7 @@ import Agent
 
 
 class Figur:
-	def __init__(self,  farbe,id ):
+	def __init__(self,  farbe, id ):
 
 		self.id = int(id)
 		self.farbe = farbe
