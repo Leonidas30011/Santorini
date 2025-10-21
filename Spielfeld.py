@@ -129,3 +129,14 @@ class Spielfeld:
 			else:
 				print("Buildings können nur maximal 4 hoch sein!")
 				return False
+
+	def check_for_winning( self ):
+		for i in range(5):
+			for j in range(5):
+				entities = self.feld[ i ][ j ]
+				for entity in entities:
+					if type(entity).__name__ == "Figur":
+						building = self.get_building_on_field( (i+1,j+1) )
+						if building is not None and building.height == 3:
+							return True
+		return False

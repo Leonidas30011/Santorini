@@ -9,6 +9,7 @@ from InputBox import InputBox
 from Spielfeld import Spielfeld
 import Building
 import re
+import time
 
 def is_turn(agents, runde_count , anzahl_spieler):
 	if anzahl_spieler == 2 :
@@ -314,6 +315,11 @@ def game( screen, exit_button, agents ):
 	user_eingabe = pygame.USEREVENT + 1
 	runde_count = 0
 
+	new_building = Building.Building()
+	new_building.set_height(3)
+	temp_pos = (0,0)
+	spielfeld.build(temp_pos, new_building)
+
 	current_player = Label.Label( 120, 30, 200, 60, "Aktueller Spieler:", (0, 136, 0),20)
 	run = True
 	while run:
@@ -358,6 +364,11 @@ def game( screen, exit_button, agents ):
 					if validate_move_rules(start, ziel, build, spielfeld, is_turn_agent, runde_count):
 						if move[1] != 0:
 							spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
+							if spielfeld.check_for_winning():
+								print(f"Gewonnen hat Spieler {is_turn_agent.name}!")
+								time.sleep(10)
+								main()
+
 							if move[2] != 0:
 								new_building = Building.Building()
 								spielfeld.build(build, new_building)
