@@ -245,6 +245,7 @@ def menu( width, height ):
 	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 60,"3. Mensch", (133, 58, 100) )
 	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 60,"1. Random Agent", (133, 58, 100) )
 	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 60,"2. Random Agent", (133, 58, 100) )
+	random_agent3 = Button.Button( width / 2 - 150,height / 2 + 50 + human_one.height + human_two.height + human_three.height + random_agent1.height + random_agent2.height,300, 60, "2. Random Agent", (133, 58, 100) )
 
 	start_button =  Button.Button(width / 2 + 200, height / 2 + 100, 200, 60, "Start", (0, 136, 0))
 
@@ -264,6 +265,7 @@ def menu( width, height ):
 		human_three.draw( screen )
 		random_agent1.draw( screen )
 		random_agent2.draw( screen )
+		random_agent3.draw( screen )
 
 		start_button.draw(screen)
 
@@ -291,6 +293,8 @@ def menu( width, height ):
 						anzahl_spieler += 1
 					if random_agent2.clicked == True:
 						anzahl_spieler += 1
+					if random_agent3.clicked == True:
+						anzahl_spieler += 1
 
 					if anzahl_spieler > 3:
 						ausgabe_label.set_text("Du kannst maximal 3 Spieler einladen!")
@@ -298,7 +302,7 @@ def menu( width, height ):
 						ausgabe_label.set_text("Du musst mindestens 2 Spieler einladen!")
 					else:
 						agents_names = []
-						for button in [human_one, human_two, human_three, random_agent1, random_agent2]:
+						for button in [human_one, human_two, human_three, random_agent1, random_agent2, random_agent3]:
 							if button.clicked == True:
 								agents_names.append(button.text_str)
 
@@ -356,6 +360,14 @@ def menu( width, height ):
 						random_agent2.color = (133, 58, 100)
 						random_agent2.clicked = False
 
+				if random_agent3.is_clicked( pos ):
+					if random_agent3.clicked == False:
+						random_agent3.color = (0, 136, 0)
+						random_agent3.clicked = True
+					else:
+						random_agent3.color = (133, 58, 100)
+						random_agent3.clicked = False
+
 
 
 
@@ -408,7 +420,7 @@ def game( screen, exit_button, agents ):
 
 
 		if is_turn_agent.type == "random":
-			print("Random Agent ist am zug")
+			print(f"{is_turn_agent.name} ist am zug")
 
 			move = is_turn_agent.get_move(possible_moves(spielfeld, is_turn_agent))
 
@@ -491,11 +503,20 @@ def game( screen, exit_button, agents ):
 				screen.fill( (0, 0, 0) )
 				exit_button.draw( screen )
 				spielfeld.draw_field( screen )
-				pygame.display.update()
-				print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
-				time.sleep( 30)
-				# Gewinn animation?
-				main()
+				for i in range( 5 ):
+					for j in range( 5 ):
+						entities =  spielfeld.get_entity( i + 1, j + 1)
+						for entity in entities:
+							if type( entity ).__name__ == "Figur":
+								building = spielfeld.get_building_on_field( (i + 1, j + 1) )
+								if building is not None and building.height == 3:
+									pygame.draw.rect( screen,  (90, 23, 153),(100 + i * 120, 580 - j * 120, 100, 100),5)
+									pygame.draw.rect( screen,  (231, 40, 235),(95 + i * 120, 575 - j * 120, 110, 110),5)
+									pygame.display.update()
+									print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
+									time.sleep( 10)
+									# Gewinn animation?
+									main()
 
 
 
@@ -522,7 +543,7 @@ def main():
 	pygame.init()
 	pygame.font.init()
 
-	menu( 1000, 800 )
+	menu( 1000, 850 )
 
 	pygame.quit()
 
