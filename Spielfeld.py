@@ -1,7 +1,7 @@
 
 import pygame
-import Building
-import Figur
+from Objects import Figur, Building
+
 
 class Spielfeld:
 	def __init__(self, screen):

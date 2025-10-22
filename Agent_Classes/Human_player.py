@@ -1,5 +1,4 @@
-import pygame
-from Agent import Agent
+from Agent_Classes.Agent import Agent
 
 
 

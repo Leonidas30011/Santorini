@@ -1,18 +1,12 @@
-from idlelib.calltip import get_entity
-
 import pygame
 
-import Label
-import Button
-from InputBox import InputBox
+from GUI_elements import Button, Label
+from GUI_elements.InputBox import InputBox
 
-import Agent
-import Random_player
-import Human_player
+from Agent_Classes import Human_player, Random_player
 
 from Spielfeld import Spielfeld
-import Building
-import Figur
+from Objects import Figur, Building
 
 import re
 import time
@@ -236,28 +230,31 @@ def menu( width, height ):
 	win_size = (width, height)
 	screen = pygame.display.set_mode( win_size )
 	pygame.display.set_caption( "Santorini" )
+	bg_image = pygame.image.load( 'src/P9i6US.jpg' )
 
 	exit_button = Button.Button( 0, 0, 100, 70, "Exit", (255, 0, 0) )
 	title = pygame.font.SysFont( "comicsans", 150 ).render( "Santorini", 1000, (255, 255, 0) )
 	label = pygame.font.SysFont( "comicsans", 50 ).render( "Wähle die Spieler", 1000, (255, 255, 0) )
 	human_one = Button.Button( width / 2 - 150, height / 2, 300, 60, "1. Mensch", (133, 58, 100) )
 	human_two = Button.Button( width / 2 - 150, height / 2 + 10 + human_one.height, 300, 60, "2. Mensch", (133, 58, 100) )
-	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 60,"3. Mensch", (133, 58, 100) )
-	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 60,"1. Random Agent", (133, 58, 100) )
-	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 60,"2. Random Agent", (133, 58, 100) )
-	random_agent3 = Button.Button( width / 2 - 150,height / 2 + 50 + human_one.height + human_two.height + human_three.height + random_agent1.height + random_agent2.height,300, 60, "2. Random Agent", (133, 58, 100) )
+	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 60, "3. Mensch", (133, 58, 100) )
+	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 60, "1. Random Agent", (133, 58, 100) )
+	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 60, "2. Random Agent", (133, 58, 100) )
+	random_agent3 = Button.Button( width / 2 - 150, height / 2 + 50 + human_one.height + human_two.height + human_three.height + random_agent1.height + random_agent2.height, 300, 60, "2. Random Agent", (133, 58, 100) )
 
-	start_button =  Button.Button(width / 2 + 200, height / 2 + 100, 200, 60, "Start", (0, 136, 0))
+	start_button =  Button.Button( width / 2 + 200, height / 2 + 100, 200, 60, "Start", (0, 136, 0) )
 
-	ausgabe_label = Label.Label(width /2 + 200, height - 200, 200, 60, "Ausgabe", (0, 136, 0),20)
+	ausgabe_label = Label.Label( width / 2 + 200, height - 200, 200, 60, "Ausgabe:", (0, 136, 0), 20, 1 )
 
 	while True:
 		pygame.time.delay( 60 )
 		screen.fill( (0, 0, 0) )
 
+		screen.blit( bg_image, (0, 0) )
+
 		exit_button.draw( screen )
 		screen.blit( title, (width / 2 - 325, 100) )
-		screen.blit( label, (width / 2 - 150, 300) )
+		screen.blit( label, (width / 2 - 200, 300) )
 		ausgabe_label.draw(screen)
 
 		human_one.draw( screen )
@@ -297,9 +294,9 @@ def menu( width, height ):
 						anzahl_spieler += 1
 
 					if anzahl_spieler > 3:
-						ausgabe_label.set_text("Du kannst maximal 3 Spieler einladen!")
+						ausgabe_label.set_text1("Du kannst maximal 3 Spieler einladen!")
 					elif anzahl_spieler < 2:
-						ausgabe_label.set_text("Du musst mindestens 2 Spieler einladen!")
+						ausgabe_label.set_text1("Du musst mindestens 2 Spieler einladen!")
 					else:
 						agents_names = []
 						for button in [human_one, human_two, human_three, random_agent1, random_agent2, random_agent3]:
@@ -310,7 +307,7 @@ def menu( width, height ):
 							agents = []
 						for i, agent_name in enumerate( agents_names ):
 							if "Random" in agent_name:
-								agent = Random_player.Random_player( farben[ i ], f"Random {i + 1}" , i + 1)
+								agent = Random_player.Random_player( farben[ i ], f"Random {i + 1}", i + 1 )
 							if "Mensch" in agent_name:
 								agent = Human_player.Human_player( farben[ i ], f"Mensch {i + 1}", i + 1 )
 							agents.append( agent )
@@ -377,8 +374,12 @@ def menu( width, height ):
 
 def game( screen, exit_button, agents ):
 	width = screen.get_width()
+	height = screen.get_height()
 	screen.fill( (0, 0, 0) )
 	pygame.display.set_caption( "Santorini" )
+	bg_image = pygame.image.load( 'src/P9i6US.jpg' )
+	king = pygame.image.load( 'src/DJT.png' )
+	victory = pygame.image.load( 'src/victory.png' )
 	input_boxes = []
 	y_pos = 100
 	anzahl_spieler = 0
@@ -399,11 +400,12 @@ def game( screen, exit_button, agents ):
 	#temp_pos = (0,0)
 	#spielfeld.build(temp_pos, new_building)
 
-	current_player = Label.Label( 120, 30, 200, 60, "Aktueller Spieler:", (0, 136, 0),20)
+	current_player = Label.Label( 120, 30, 370, 20, "Aktueller Spieler:", (0, 136, 0), 20 , 2)
 	run = True
 	while run:
 		pygame.time.delay( 60 )
 		screen.fill( (0, 0, 0) )
+		screen.blit( bg_image, (0, 0) )
 		exit_button.draw( screen )
 		spielfeld.draw_field( screen )
 		for input_box in input_boxes:
@@ -414,7 +416,7 @@ def game( screen, exit_button, agents ):
 
 		is_turn_agent = is_turn( agents, runde_count , anzahl_spieler)
 
-		current_player.set_text( f"Aktueller Spieler: {is_turn_agent.name}" )
+		current_player.set_text2( f"Aktueller Spieler: {is_turn_agent.name}" )
 		current_player.draw(screen)
 
 
@@ -422,7 +424,7 @@ def game( screen, exit_button, agents ):
 		if is_turn_agent.type == "random":
 			print(f"{is_turn_agent.name} ist am zug")
 
-			move = is_turn_agent.get_move(possible_moves(spielfeld, is_turn_agent))
+			move = is_turn_agent.get_move(possible_moves(spielfeld, is_turn_agent) , spielfeld)
 
 			print(move)
 			agent_eingabe = pygame.event.Event( pygame.USEREVENT + 1, user_input = move )
@@ -464,7 +466,7 @@ def game( screen, exit_button, agents ):
 									new_building = Building.Building()
 									spielfeld.build(build, new_building)
 							else:
-								spielfeld.set_feld(start, Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
+								spielfeld.set_feld( start, Figur.Figur( is_turn_agent.farbe, is_turn_agent.id ) )
 							runde_count += 1
 							print( "\n" )
 						else:
@@ -492,7 +494,7 @@ def game( screen, exit_button, agents ):
 									new_building = Building.Building()
 									spielfeld.build(input_move[2], new_building)
 							else:
-								spielfeld.set_feld(input_move[0], Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
+								spielfeld.set_feld( input_move[0], Figur.Figur( is_turn_agent.farbe, is_turn_agent.id ) )
 							runde_count += 1
 							print("\n")
 						else:
@@ -501,8 +503,10 @@ def game( screen, exit_button, agents ):
 
 			if spielfeld.check_for_winning():
 				screen.fill( (0, 0, 0) )
+				screen.blit( king, (0, 0) )
 				exit_button.draw( screen )
 				spielfeld.draw_field( screen )
+				screen.blit( victory, (380 , 570) )
 				for i in range( 5 ):
 					for j in range( 5 ):
 						entities =  spielfeld.get_entity( i + 1, j + 1)
@@ -510,8 +514,14 @@ def game( screen, exit_button, agents ):
 							if type( entity ).__name__ == "Figur":
 								building = spielfeld.get_building_on_field( (i + 1, j + 1) )
 								if building is not None and building.height == 3:
+
 									pygame.draw.rect( screen,  (90, 23, 153),(100 + i * 120, 580 - j * 120, 100, 100),5)
 									pygame.draw.rect( screen,  (231, 40, 235),(95 + i * 120, 575 - j * 120, 110, 110),5)
+									current_player.set_text2( f"Gewonnen hat: {is_turn_agent.name}! Glückwunsch!" )
+									current_player.draw( screen )
+
+
+
 									pygame.display.update()
 									print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
 									time.sleep( 10)
