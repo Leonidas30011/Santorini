@@ -1,15 +1,81 @@
+from idlelib.calltip import get_entity
 
 import pygame
 
-import Figur
 import Label
-from Agent import Agent
 import Button
 from InputBox import InputBox
+
+import Agent
+import Random_player
+import Human_player
+
 from Spielfeld import Spielfeld
 import Building
+import Figur
+
 import re
 import time
+
+def possible_moves(feld, agent):
+	possible_moves = [] # ein element ist ein tuple (start, ziel, build), jedes Tupel in koordinatenform (x,y)
+	possible_start_ziele = []
+	current_locations = []
+	for x in range(5):
+		for y in range(5):
+			if feld.get_figur(x+1,y+1) is not None and feld.get_figur(x+1,y+1).id == agent.id:
+				current_locations.append((x+1, y+1))
+
+	if len(current_locations) < 2: # startzüge
+		for x in range(5):
+			for y in range(5):
+				if feld.get_figur(x+1,y+1) is None:
+					possible_moves.append((( x + 1,y + 1 ), ( 0,0 ),( 0,0)))
+
+		print(possible_moves)
+		return possible_moves
+
+	for k in range(len(current_locations)): # iteriere durch alle eigenen Positionen
+
+		own_building = feld.get_building_on_field((current_locations[k][0], current_locations[k][1]))
+		relative_matrix_start = (current_locations[k][0] - 1, current_locations[k][1] - 1)
+		for i in range(3): # iteriere durch alle möglichen zielfelder
+			for j in range(3):
+				if  relative_matrix_start[0] + i > 0 and relative_matrix_start[1] +j > 0 and relative_matrix_start[0] +i < 6 and relative_matrix_start[1] +j  < 6: # sind wir auf dem Spielfeld?
+					if feld.get_figur( relative_matrix_start[0] + i, relative_matrix_start[1] + j) is None: #Steht auf dem Feld eine andere Figur?
+						building =  feld.get_building_on_field( (relative_matrix_start[0] + i, relative_matrix_start[1] + j) )
+						if building is not None: #ist da ein gebäude?
+							if building.height != 4:    # ist das gebäude schon 4 hoch?
+								if own_building is not None:
+									if building.height - own_building.height <= 1:# ist das gebäude erreichbar?
+										possible_start_ziele.append((current_locations[k], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)) )
+								else:
+									if building.height == 1:
+										possible_start_ziele.append((current_locations[k], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)) )
+
+						else: #kein gebäude, kein problem
+							possible_start_ziele.append((current_locations[k], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)) )
+
+	for k in range( len( possible_start_ziele) ): #iteriere für jedes mögliche zielfeld durch alle möglichen baufelder
+
+		relative_matrix_start = (possible_start_ziele[ k ][1][ 0 ] - 1, possible_start_ziele[ k ][1][ 1 ] - 1)
+		for i in range( 3 ):
+			for j in range( 3 ):
+				if relative_matrix_start[ 0 ] + i > 0 and relative_matrix_start[ 1 ] + j > 0 and relative_matrix_start[0 ] + i < 6 and relative_matrix_start[ 1 ] + j < 6:  # sind wir auf dem Spielfeld?
+					if feld.get_figur( relative_matrix_start[ 0 ] + i, relative_matrix_start[1 ] + j ) is None:  # Steht auf dem Feld eine andere Figur?
+						building = feld.get_building_on_field((relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j) )
+						if building is not None:  # ist da ein gebäude?
+							if building.height != 4:  # ist das gebäude schon 4 hoch?
+
+								possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
+
+
+						else:  # kein gebäude, kein problem
+							possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
+
+
+	print(possible_moves)
+	return possible_moves
 
 def is_turn(agents, runde_count , anzahl_spieler):
 	if anzahl_spieler == 2 :
@@ -240,9 +306,9 @@ def menu( width, height ):
 							agents = []
 						for i, agent_name in enumerate( agents_names ):
 							if "Random" in agent_name:
-								agent = Agent( farben[ i ], f"Random {i + 1}", i + 1, "random" )
+								agent = Random_player.Random_player( farben[ i ], f"Random {i + 1}" , i + 1)
 							if "Mensch" in agent_name:
-								agent = Agent( farben[ i ], f"Mensch {i + 1}", i + 1, "human" )
+								agent = Human_player.Human_player( farben[ i ], f"Mensch {i + 1}", i + 1 )
 							agents.append( agent )
 							print(agent.name)
 							print(agent.id)
@@ -309,16 +375,17 @@ def game( screen, exit_button, agents ):
 			box = InputBox( width / 2 + 250, y_pos, 250, 50, agent.farbe, agent.id )
 			input_boxes.append( box )
 			y_pos += 60
-			anzahl_spieler += 1
+		anzahl_spieler += 1
+
 
 	spielfeld = Spielfeld(  screen )
 	user_eingabe = pygame.USEREVENT + 1
 	runde_count = 0
 
-	new_building = Building.Building()
-	new_building.set_height(3)
-	temp_pos = (0,0)
-	spielfeld.build(temp_pos, new_building)
+	#new_building = Building.Building()
+	#new_building.set_height(3)
+	#temp_pos = (0,0)
+	#spielfeld.build(temp_pos, new_building)
 
 	current_player = Label.Label( 120, 30, 200, 60, "Aktueller Spieler:", (0, 136, 0),20)
 	run = True
@@ -339,6 +406,16 @@ def game( screen, exit_button, agents ):
 		current_player.draw(screen)
 
 
+
+		if is_turn_agent.type == "random":
+			print("Random Agent ist am zug")
+
+			move = is_turn_agent.get_move(possible_moves(spielfeld, is_turn_agent))
+
+			print(move)
+			agent_eingabe = pygame.event.Event( pygame.USEREVENT + 1, user_input = move )
+			pygame.event.post( agent_eingabe)
+
 		for event in pygame.event.get():
 			# eingabe = input("Welches Feld soll gezogen werden?")
 			if event.type == user_eingabe:
@@ -347,45 +424,80 @@ def game( screen, exit_button, agents ):
 				print(f"Eingabe in Gameschleife ankommend: {input_move}")
 
 				# prüfe eingabe auf syntax
-				if valid_move_syntax( input_move ):
-					move = move_decode( input_move )
-					start_x = schachnotation_to_xy( move[ 0 ] )[ 0 ]
-					start_y = schachnotation_to_xy( move[ 0 ] )[ 1 ]
-					start = start_x, start_y
-					print(move)
-					ziel_x= schachnotation_to_xy( move[ 1 ] )[0]
-					ziel_y = schachnotation_to_xy( move[ 1 ] )[1]
-					ziel = ziel_x, ziel_y
-					build_x = schachnotation_to_xy( move[ 2 ] )[0]
-					build_y = schachnotation_to_xy( move[ 2 ] )[1]
-					build = build_x, build_y
+				if (is_turn_agent.type == "human"):
+					if valid_move_syntax( input_move ):
+						move = move_decode( input_move )
+						start_x = schachnotation_to_xy( move[ 0 ] )[ 0 ]
+						start_y = schachnotation_to_xy( move[ 0 ] )[ 1 ]
+						start = start_x, start_y
+						print(move)
+						ziel_x= schachnotation_to_xy( move[ 1 ] )[0]
+						ziel_y = schachnotation_to_xy( move[ 1 ] )[1]
+						ziel = ziel_x, ziel_y
+						build_x = schachnotation_to_xy( move[ 2 ] )[0]
+						build_y = schachnotation_to_xy( move[ 2 ] )[1]
+						build = build_x, build_y
 
-					# prüfe eingabe auf regeln
-					if validate_move_rules(start, ziel, build, spielfeld, is_turn_agent, runde_count):
-						if move[1] != 0:
-							spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
-							if spielfeld.check_for_winning():
-								print(f"Gewonnen hat Spieler {is_turn_agent.name}!")
-								time.sleep(10)
-								main()
+						# prüfe eingabe auf regeln
+						if validate_move_rules(start, ziel, build, spielfeld, is_turn_agent, runde_count):
+							if move[1] != 0:
+								spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
+								if spielfeld.check_for_winning():
+									print(f"Gewonnen hat Spieler {is_turn_agent.name}!")
+									time.sleep(10)
+									#Gewinn animation?
+									main()
 
-							if move[2] != 0:
-								new_building = Building.Building()
-								spielfeld.build(build, new_building)
+								if move[2] != 0:
+									new_building = Building.Building()
+									spielfeld.build(build, new_building)
+							else:
+								spielfeld.set_feld(start, Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
+							runde_count += 1
+							print( "\n" )
 						else:
-							spielfeld.set_feld(start, Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
-					else:
-						print("Eingabe ist nicht möglich!")
-						continue
+							print("Eingabe ist nicht möglich!")
+							continue
 
-				else:
-					print("Eingabe ist nicht korrekt!")
-					continue
+					else:
+						print("Eingabe ist nicht korrekt!")
+						continue
 
 			# wenn nicht, neue eingabe!
 			# sonst zug ausführen
 
-				runde_count += 1
+				if (is_turn_agent.type == "random"):
+
+
+
+						# prüfe eingabe auf regeln
+						if validate_move_rules(input_move[0], input_move[1], input_move[2], spielfeld, is_turn_agent, runde_count):
+							if input_move[1] != (0,0):
+								spielfeld.move_entity(input_move[0], input_move[1], spielfeld.get_figur(input_move[0][0], input_move[0][1]) )
+
+
+								if  input_move[2] != (0,0):
+									new_building = Building.Building()
+									spielfeld.build(input_move[2], new_building)
+							else:
+								spielfeld.set_feld(input_move[0], Figur.Figur(is_turn_agent.farbe,is_turn_agent.id))
+							runde_count += 1
+							print("\n")
+						else:
+							print("Eingabe ist nicht möglich!")
+							continue
+
+			if spielfeld.check_for_winning():
+				screen.fill( (0, 0, 0) )
+				exit_button.draw( screen )
+				spielfeld.draw_field( screen )
+				pygame.display.update()
+				print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
+				time.sleep( 30)
+				# Gewinn animation?
+				main()
+
+
 
 
 			if event.type == pygame.QUIT:
