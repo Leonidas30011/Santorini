@@ -8,7 +8,12 @@ class Alpha_player (Agent):
 		super().__init__(farbe, name, id, "random")
 
 	def get_move(self, possible_moves, spielfeld):
+		for move in possible_moves:
+			if spielfeld.get_building_on_field( move[0] ) is not None and spielfeld.get_building_on_field( move[1] ) is not None:
+				if spielfeld.get_building_on_field( move[1] ).height == 3 and spielfeld.get_building_on_field( move[0] ).height == 2:
+					return move
 
-		move = random.choice(possible_moves)
-		print(move)
-		return move
+
+		pmove = random.choice(possible_moves)
+		print(pmove)
+		return pmove
