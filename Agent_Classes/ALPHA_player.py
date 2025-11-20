@@ -26,6 +26,22 @@ class Alpha_player (Agent):
 						if spielfeld.get_building_on_field( move[2] ).height == 1: #baue wenn möglich auf ein 1 hohes gebäude
 							return move
 					return move
+'''
+Bewertugngsfunktion Hierarchich sortiert:
+	Gibt den möglichen Zug mit höchster Priorität zurück.
+	1. Prio: Auf 3 hohes Gebäude ziehen
+	2. Prio: Auf 2 hohes Gebäude ziehen
+		a.  Auf 2 hohes Gebäude bauen
+		b. Auf 1 hohes Gebäude bauen
+	3. Prio: Auf 1 hohes Gebäude ziehen
+		a. Auf 1 hohes Gebäude bauen
+	
+	=> Durchlaufen der möglichen Züge durch die Funktion, Ziehen auf Höchstmögliches Gebäude und bauen von Treppen um Höhen zu erreichen.
+		Wenn alle möglichen Züge durch die funktion gelaufen sind, und keiner ausgeführt wurde, wird eine Random Zug gewählt
+		
+		Vorteile: Zugwahl anhand einsehbarer Kriterien: vermeiden einer Blackbox
+		Nachteile: Es wird nicht immer der Ideale Zug gewählt, da der beste Zug als letztes in der Liste stehen könnte und deshalb nicht ausgeführt wird.
+'''
 
 		pmove = random.choice( possible_moves)
 		print(pmove)

@@ -5,7 +5,7 @@ import pygame.font
 class Building:
 	def __init__(self):
 
-		self.farbe1 = 230,223,202
+		self.farbe1 = 235, 216, 160
 		self.farbe2 = 183,163,103
 		self.farbe3 = 116,101,55
 		self.farbe4 = 19,83,243

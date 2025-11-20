@@ -323,7 +323,7 @@ def menu( width, height ):
 							print(agent.name)
 							print(agent.id)
 						game( screen, exit_button, agents)
-						return
+
 
 
 				if human_one.is_clicked( pos ):
@@ -382,6 +382,7 @@ def menu( width, height ):
 
 
 def game( screen, exit_button, agents ):
+
 	width = screen.get_width()
 	height = screen.get_height()
 	screen.fill( (0, 0, 0) )
@@ -392,6 +393,7 @@ def game( screen, exit_button, agents ):
 	input_boxes = []
 	y_pos = 100
 	anzahl_spieler = 0
+	won = False
 	for agent in agents:
 		if agent.type == "human":
 			box = InputBox( width / 2 + 250, y_pos, 250, 50, agent.farbe, agent.id )
@@ -411,7 +413,7 @@ def game( screen, exit_button, agents ):
 
 	current_player = Label.Label( 120, 30, 370, 20, "Aktueller Spieler:", (0, 136, 0), 20 , 2)
 	run = True
-	while run:
+	while run and not won:
 		pygame.time.delay( 60 )
 		screen.fill( (0, 0, 0) )
 		screen.blit( bg_image, (0, 0) )
@@ -514,7 +516,7 @@ def game( screen, exit_button, agents ):
 							print("Eingabe ist nicht möglich!")
 							continue
 
-			if spielfeld.check_for_winning():
+			if won == False and spielfeld.check_for_winning():
 				screen.fill( (0, 0, 0) )
 				screen.blit( king, (0, 0) )
 				exit_button.draw( screen )
@@ -537,9 +539,20 @@ def game( screen, exit_button, agents ):
 
 									pygame.display.update()
 									print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
-									time.sleep( 10)
-									# Gewinn animation?
-									main()
+									time.sleep( 5)
+									won = True
+
+									while True:
+
+										for event in pygame.event.get():
+											if event.type == pygame.MOUSEBUTTONDOWN:
+												pos = pygame.mouse.get_pos()
+
+												if exit_button.is_clicked( pos ):
+													run = False
+													# pygame.display.quit()
+													main()
+
 
 
 
@@ -553,7 +566,8 @@ def game( screen, exit_button, agents ):
 
 				if exit_button.is_clicked( pos ):
 					run = False
-					pygame.display.quit()
+					#pygame.display.quit()
+					main()
 
 			for input_box in input_boxes:
 				input_box.handle_event( event, main )
