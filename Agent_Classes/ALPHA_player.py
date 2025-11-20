@@ -26,6 +26,10 @@ class Alpha_player (Agent):
 						if spielfeld.get_building_on_field( move[2] ).height == 1: #baue wenn möglich auf ein 1 hohes gebäude
 							return move
 					return move
+
+		pmove = random.choice( possible_moves )
+		print( pmove )
+		return pmove
 '''
 Bewertugngsfunktion Hierarchich sortiert:
 	Gibt den möglichen Zug mit höchster Priorität zurück.
@@ -43,6 +47,3 @@ Bewertugngsfunktion Hierarchich sortiert:
 		Nachteile: Es wird nicht immer der Ideale Zug gewählt, da der beste Zug als letztes in der Liste stehen könnte und deshalb nicht ausgeführt wird.
 '''
 
-		pmove = random.choice( possible_moves)
-		print(pmove)
-		return pmove
