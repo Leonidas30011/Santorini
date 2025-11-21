@@ -65,14 +65,15 @@ def possible_moves(feld, agent):
 				if relative_matrix_start[ 0 ] + i > 0 and relative_matrix_start[ 1 ] + j > 0 and relative_matrix_start[0 ] + i < 6 and relative_matrix_start[ 1 ] + j < 6:  # sind wir auf dem Spielfeld?
 					if feld.get_figur( relative_matrix_start[ 0 ] + i, relative_matrix_start[1 ] + j ) is None:  # Steht auf dem Feld eine andere Figur?
 						building = feld.get_building_on_field((relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j) )
-						if building is not None:  # ist da ein gebäude?
-							if building.height != 4:  # ist das gebäude schon 4 hoch?
+						if  possible_start_ziele[k][1] !=   (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j): # ist zielfeld = baufeld?
+							if building is not None:  # ist da ein gebäude?
+								if building.height != 4:  # ist das gebäude schon 4 hoch?
 
+									possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
+
+
+							else:  # kein gebäude, kein problem
 								possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
-
-
-						else:  # kein gebäude, kein problem
-							possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
 
 
 	print(possible_moves)
@@ -440,6 +441,7 @@ def game( screen, exit_button, agents ):
 				print("Patt gefunden")
 
 			move = is_turn_agent.get_move( pmove , spielfeld)
+			time.sleep(1)
 
 			print(move)
 			agent_eingabe = pygame.event.Event( pygame.USEREVENT + 1, user_input = move )
@@ -539,7 +541,7 @@ def game( screen, exit_button, agents ):
 
 									pygame.display.update()
 									print( f"Gewonnen hat Spieler {is_turn_agent.name}!" )
-									time.sleep( 5)
+
 									won = True
 
 									while True:
