@@ -63,15 +63,16 @@ class Alpha_player (Agent):
 
 
 
-		if  len(bewertungsliste) == len(possible_moves):
-			print("gut vallah")
+		#if  len(bewertungsliste) == len(possible_moves):
+		#	print("gut vallah")
 		if max(bewertungsliste) == 0:
 			pmove = random.choice(possible_moves)
+			print(pmove, "Gewicht: 0")
 		else:
 			index = bewertungsliste.index(max(bewertungsliste))
 			pmove = possible_moves[index]
+			print( pmove, "Gewicht: ", bewertungsliste[index] )
 
-		print( pmove )
 
 		return pmove
 

@@ -33,7 +33,7 @@ def possible_moves(feld, agent):
 				if feld.get_figur(x+1,y+1) is None:
 					possible_moves.append((( x + 1,y + 1 ), ( 0,0 ),( 0,0)))
 
-		print(possible_moves)
+		#print(possible_moves)
 		return possible_moves
 
 	for k in range(len(current_locations)): # iteriere durch alle eigenen Positionen
@@ -76,7 +76,7 @@ def possible_moves(feld, agent):
 								possible_moves.append((possible_start_ziele[k][0],possible_start_ziele[k][1], (relative_matrix_start[ 0 ] + i, relative_matrix_start[ 1 ] + j)))
 
 
-	print(possible_moves)
+	#print(possible_moves)
 	return possible_moves
 
 def is_turn(agents, runde_count , anzahl_spieler):
@@ -443,7 +443,7 @@ def game( screen, exit_button, agents ):
 			move = is_turn_agent.get_move( pmove , spielfeld)
 			time.sleep(1)
 
-			print(move)
+			#print(move)
 			agent_eingabe = pygame.event.Event( pygame.USEREVENT + 1, user_input = move )
 			pygame.event.post( agent_eingabe)
 
