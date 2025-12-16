@@ -163,6 +163,9 @@ def validate_move_rules(start, ziel, build, feld, agent, runde_count):
 			if feld.get_figur( build_x, build_y ) is not None:  # Baufeld beinhaltet irgendeine Figur
 				print("Baufeld beinhaltet eine Figur")
 				print(feld.get_figur( build_x, build_y ))
+				if  (start_x, start_y) == (build_x, build_y):
+					return True
+
 				return False
 
 			if feld.get_building_on_field(ziel) is not None:
@@ -243,12 +246,12 @@ def menu( width, height ):
 	exit_button = Button.Button( 0, 0, 100, 70, "Exit", (255, 0, 0) )
 	title = pygame.font.SysFont( "comicsans", 150 ).render( "Santorini", 1000, (255, 255, 0) )
 	label = pygame.font.SysFont( "comicsans", 50 ).render( "Wähle die Spieler", 1000, (255, 255, 0) )
-	human_one = Button.Button( width / 2 - 150, height / 2, 300, 60, "1. Mensch", (133, 58, 100) )
-	human_two = Button.Button( width / 2 - 150, height / 2 + 10 + human_one.height, 300, 60, "2. Mensch", (133, 58, 100) )
-	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 60, "3. Mensch", (133, 58, 100) )
-	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 60, "1. Random Agent", (133, 58, 100) )
-	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 60, "2. Random Agent", (133, 58, 100) )
-	alpha_agent3 = Button.Button( width / 2 - 150, height / 2 + 50 + human_one.height + human_two.height + human_three.height + random_agent1.height + random_agent2.height, 300, 60, "Alpha  Agent", (133, 58, 100) )
+	human_one = Button.Button( width / 2 - 150, height / 2, 300, 50, "1. Mensch", (133, 58, 100) )
+	human_two = Button.Button( width / 2 - 150, height / 2 + 10 + human_one.height, 300, 50, "2. Mensch", (133, 58, 100) )
+	human_three = Button.Button( width / 2 - 150, height / 2 + 20 + human_one.height + human_two.height, 300, 50, "3. Mensch", (133, 58, 100) )
+	random_agent1 = Button.Button( width / 2 - 150, height / 2 + 30 + human_one.height + human_two.height + human_three.height, 300, 50, "1. Random Agent", (133, 58, 100) )
+	random_agent2 = Button.Button( width / 2 - 150, height / 2 + 40 + human_one.height + human_two.height + human_three.height + random_agent1.height, 300, 50, "2. Random Agent", (133, 58, 100) )
+	alpha_agent3 = Button.Button( width / 2 - 150, height / 2 + 50 + human_one.height + human_two.height + human_three.height + random_agent1.height + random_agent2.height, 300, 50, "Alpha  Agent", (133, 58, 100) )
 
 	start_button =  Button.Button( width / 2 + 200, height / 2 + 100, 200, 60, "Start", (0, 136, 0) )
 

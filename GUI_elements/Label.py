@@ -61,5 +61,28 @@ class Label:
 		self.lines = (self.text_str,"")
 
 	def set_text3( self, text ):
+		"""Teilt den Text in Zeilen auf, die in die width passen"""
+		words = text.split( ' ' )
+		lines = [ ]
+		current_line = ""
+
+		for word in words:
+			test_line = current_line + word + " "
+			test_surface = self.font.render( test_line, True, self.color )
+
+			if  12 <= self.width:
+				current_line = test_line
+			else:
+				if current_line:  # Aktuelle Zeile speichern
+					lines.append( current_line.strip() )
+					current_line = word + " "
+				else:  # Wort ist zu lang für eine Zeile
+					lines.append( word )
+					current_line = ""
+
+		if current_line:  # Letzte Zeile hinzufügen
+			lines.append( current_line.strip() )
+
+		self.lines = lines
 		self.text_str = text
 
