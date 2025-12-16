@@ -60,3 +60,6 @@ class Label:
 		self.text_str = text
 		self.lines = (self.text_str,"")
 
+	def set_text3( self, text ):
+		self.text_str = text
+

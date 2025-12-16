@@ -413,6 +413,9 @@ def game( screen, exit_button, agents ):
 	#spielfeld.build(temp_pos, new_building)
 
 	current_player = Label.Label( 120, 30, 370, 20, "Aktueller Spieler:", (0, 136, 0), 20 , 2)
+	history_label = Label.Label( width / 2 + 250, 200, 250, 700, "Hist", (0, 136, 0), 20 , 2)
+	history = []
+
 	run = True
 	while run and not won:
 		pygame.time.delay( 60 )
@@ -430,6 +433,12 @@ def game( screen, exit_button, agents ):
 
 		current_player.set_text2( f"Aktueller Spieler: {is_turn_agent.name}" )
 		current_player.draw(screen)
+
+		history_text = ""
+		for x in history:
+			history_text += f"{x}\n"
+		history_label.set_text1( history_text)
+		history_label.draw(screen)
 
 
 
@@ -471,6 +480,7 @@ def game( screen, exit_button, agents ):
 
 						# prüfe eingabe auf regeln
 						if validate_move_rules(start, ziel, build, spielfeld, is_turn_agent, runde_count):
+							history.append(move)
 							if move[1] != 0:
 								spielfeld.move_entity(start, ziel, spielfeld.get_figur(start_x, start_y) )
 								if spielfeld.check_for_winning():
@@ -503,6 +513,7 @@ def game( screen, exit_button, agents ):
 
 						# prüfe eingabe auf regeln
 						if validate_move_rules(input_move[0], input_move[1], input_move[2], spielfeld, is_turn_agent, runde_count):
+							history.append(input_move)
 							if input_move[1] != (0,0):
 								spielfeld.move_entity(input_move[0], input_move[1], spielfeld.get_figur(input_move[0][0], input_move[0][1]) )
 
